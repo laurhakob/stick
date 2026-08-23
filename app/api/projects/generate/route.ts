@@ -1,4 +1,4 @@
-// import { inngest } from "@/inngest/client"
+import { inngest } from "@/inngest/client"
 import { authSession } from "@/lib/auth-utils";
 import { db } from "@/lib/db";
 import { NextResponse } from "next/server";
@@ -18,14 +18,14 @@ export async function POST(req: Request) {
       },
     });
 
-    // await inngest.send({
-    //   name: "app/generate.requested",
-    //   data: {
-    //     projectId: project.id,
-    //     prompt,
-    //     type,
-    //   },
-    // })
+    await inngest.send({
+      name: "app/generate.requested",
+      data: {
+        projectId: project.id,
+        prompt,
+        type,
+      },
+    })
     return NextResponse.json({ project });
   } catch (e) {
     console.error(e);
