@@ -14,8 +14,8 @@ datasource db {
 
 model User {
   id            String    @id
-  email         String    @unique
-  name          String?
+  name          String
+  email         String
   emailVerified Boolean   @default(false)
   image         String?
   createdAt     DateTime  @default(now())
@@ -24,6 +24,7 @@ model User {
   accounts      Account[]
   project       Project[]
 
+  @@unique([email])
   @@map("user")
 }
 
