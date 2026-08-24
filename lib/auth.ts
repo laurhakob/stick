@@ -22,6 +22,9 @@ export const auth = betterAuth({
           google: {
             clientId: process.env.GOOGLE_CLIENT_ID,
             clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+            // Refresh name/image from Google on every sign-in, so a user whose
+            // row was created by GitHub doesn't keep the GitHub avatar.
+            overrideUserInfoOnSignIn: true,
           },
         }
       : {}),
