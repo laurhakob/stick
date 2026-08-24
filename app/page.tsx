@@ -1,69 +1,116 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import { Button } from "@/components/ui/button"
+import { authClient } from "@/lib/auth-client"
+import { UserButton } from "@daveyplate/better-auth-ui"
+import { Smartphone, Monitor, ArrowUp, Plus } from "lucide-react"
+import Image from "next/image"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
+
+export default function Page() {
+  const router = useRouter()
+  const { data: session, isPending } = authClient.useSession()
+
+  const [prompt, setPrompt] = useState("")
+  const [mode, setMode] = useState<"mobile" | "web">("mobile")
+
+  const newProjectHref = session ? "/projects/new" : "/auth/sign-in"
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault()
+
+      router.push("/auth/sign-in")
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="flex h-screen w-full min-w-screen overflow-hidden bg-[#f0f0f0] font-sans">
+      <div
+        className="relative flex flex-1 flex-col overflow-hidden bg-[#f0f0f0]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, #c8c8c8 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      >
+        <header className="flex items-center justify-between bg-transparent px-6 py-3">
+          <div className="flex items-center gap-2">
+            <Image src="/logo.svg" alt="Stick logo" width={40} height={40} />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              onClick={() => router.push(newProjectHref)}
+              disabled={isPending}
+              variant="outline"
+              className="h-10"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+              <Plus className="h-4 w-4" />
+              New project
+            </Button>
+
+            {session ? (
+              <UserButton className="h-9 cursor-pointer" size="icon" />
+            ) : (
+              <Button
+                onClick={() => router.push("/auth/sign-in")}
+                className="h-10 bg-orange-600"
+              >
+                Sign in
+              </Button>
+            )}
+          </div>
+        </header>
+
+        <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-8 pb-12">
+          <div className="w-full max-w-155 space-y-6">
+            <h1 className="text-[55px] leading-[1.05] font-bold tracking-tight text-zinc-900">
+              Welcome to Stick
+            </h1>
+
+            <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white/90 shadow-sm backdrop-blur-sm">
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder={
+                  mode === "mobile" ? "Design a mobile app" : "Design a web app"
+                }
+                rows={4}
+                className="w-full resize-none bg-transparent px-5 pt-4 pb-2 text-sm leading-relaxed text-zinc-800 placeholder:text-zinc-400 focus:outline-none disabled:opacity-50"
+              />
+
+              <div className="flex items-center justify-between px-4 pt-1 pb-3">
+                <div className="flex items-center gap-1">
+                  <button
+                    className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "mobile" ? "bg-zinc-100 text-zinc-800" : "text-zinc-400 hover:text-zinc-600"} `}
+                    onClick={() => setMode("mobile")}
+                  >
+                    <Smartphone className="h-4 w-4" /> Mobile
+                  </button>
+                  <button
+                    className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-all ${mode === "web" ? "bg-zinc-100 text-zinc-800" : "text-zinc-400 hover:text-zinc-600"} `}
+                    onClick={() => setMode("web")}
+                  >
+                    <Monitor className="h-4 w-4" /> Web
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => router.push("/auth/sign-in")}
+                    className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-white transition-all hover:bg-zinc-600 disabled:bg-zinc-200 disabled:text-zinc-400"
+                  >
+                    <ArrowUp className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
-  );
+  )
 }

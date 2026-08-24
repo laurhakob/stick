@@ -1,4 +1,5 @@
-import { Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
+import Link from "next/link"
 import { UserButton } from "@daveyplate/better-auth-ui"
 
 interface NavbarProps {
@@ -16,7 +17,16 @@ export default function Navbar({
 
   return (
     <div className="absolute top-0 right-0 left-0 z-50 flex items-center justify-between border-b border-zinc-200/70 bg-white/80 px-4 py-2.5 backdrop-blur-md">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
+        <Link
+          href="/projects/new"
+          aria-label="Back to all projects"
+          title="Back to all projects"
+          className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
+
         <button className="text-sm font-semibold text-zinc-800 transition-colors hover:text-zinc-500">
           {projectName}
         </button>
